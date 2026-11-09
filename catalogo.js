@@ -34,5 +34,7 @@ const CATALOGO = [
   {"id": 108, "activo": true, "enStock": true, "marca": "Ariana Grande", "nombre": "Ariana Grande Sweet Like Candy", "categoria": "Diseñador", "genero": "Mujer", "tipo": "Eau de Parfum", "precio": 1200, "descuento": null, "desc": "Caramelo, bayas y vainilla.", "fotos": []},
   {"id": 109, "activo": true, "enStock": true, "marca": "Carolina Herrera", "nombre": "CH Men Privé", "categoria": "Diseñador", "genero": "Hombre", "tipo": "Eau de Parfum", "precio": 2200, "descuento": null, "desc": "Whisky, cuero y miel.", "fotos": []},
   {"id": 110, "activo": true, "enStock": true, "marca": "Creed", "nombre": "Creed Silver Mountain Water", "categoria": "Nicho", "genero": "Hombre", "tipo": "Eau de Parfum", "precio": 7200, "descuento": null, "desc": "Bergamota, té verde y musgo.", "fotos": []},
-  {"id": 111, "activo": true, "enStock": true, "marca": "Tom Ford", "nombre": "Tom Ford Noir Extreme", "categoria": "Nicho", "genero": "Hombre", "tipo": "Eau de Parfum", "precio": 4800, "descuento": null, "desc": "Naranja amarga, kulfi y vainilla negra.", "fotos": []}
+  {"id": 111, "activo": true, "enStock": true, "marca": "Tom Ford", "nombre": "Tom Ford Noir Extreme", "categoria": "Nicho", "genero": "Hombre", "tipo": "Eau de Parfum", "precio": 4800, "descuento": null, "desc": "Naranja amarga, kulfi y vainilla negra.", "fotos": []},
+  {"id": 21, "activo": true, "enStock": false, "marca": "Azzaro", "nombre": "Azzaro The Most Wanted Eau de Toilette Intense", "categoria": "Diseñador", "genero": "Hombre", "tipo": "Eau de Toilette Intense", "precio": 1090, "descuento": null, "desc": "Una fragancia masculina intensa y magnética, con presentación en su caja original.", "fotos": ["img/azzaro-the-most-wanted-intense.png"]}
 ];
+
