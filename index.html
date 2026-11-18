@@ -1048,7 +1048,8 @@ function renderHome(){
 
   // marcas (top por cantidad de perfumes)
   const cnt={};productos.forEach(p=>cnt[p.marca]=(cnt[p.marca]||0)+1);
-  const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).slice(0,12);
+  const PREF=['Creed','Tom Ford','Dior','Chanel','Yves Saint Laurent','Carolina Herrera','Jean Paul Gaultier','Giorgio Armani','Versace','Valentino','Parfums De Marly','Xerjoff','Lattafa','Afnan','Armaf','Acqua Di Parma','Dolce & Gabbana','Hugo Boss','Rabanne'];
+  const top=PREF.filter(m=>cnt[m]).concat(Object.keys(cnt).filter(m=>!PREF.includes(m)).sort((x,y)=>cnt[y]-cnt[x])).slice(0,14);
   const bt=top.map(m=>`<span data-brand="${esc(m)}">${esc(m)}</span>`).join('');
   $('#brandsTrack').innerHTML=bt+bt;
 
@@ -1065,7 +1066,7 @@ function renderHome(){
   pintarHomeGrid();
 
   // novedades
-  fillGrid($('#novedades'),productos.filter(p=>p.enStock).slice(-8).reverse(),'');
+  fillGrid($('#novedades'),productos.filter(p=>p.enStock).slice(8,16),'');
 
   // reseñas
   pintarResenasHome();
@@ -1435,7 +1436,7 @@ function abrirInfo(k){
    ========================================================= */
 function pintarFooter(){
   $('#fCats').innerHTML=`<li data-nav-gen="Hombre">Perfumes hombre</li><li data-nav-gen="Mujer">Perfumes mujer</li>`+CATS.map(c=>`<li data-cat="${c}">${c==='Árabes'?'Perfumes árabes':'Perfumes de '+c.toLowerCase()}</li>`).join('');
-  $('#fBrands').innerHTML=MARCAS.slice(0,7).map(m=>`<li data-brand="${esc(m)}">${esc(m)}</li>`).join('');
+  $('#fBrands').innerHTML=['Creed','Tom Ford','Dior','Yves Saint Laurent','Carolina Herrera','Lattafa','Afnan'].filter(m=>MARCAS.includes(m)).map(m=>`<li data-brand="${esc(m)}">${esc(m)}</li>`).join('');
   $('#fabWa').href=waLink('Hola Vita Nova, quiero información sobre sus perfumes');
   $$('[data-aviso]').forEach(a=>a.textContent='ℹ️ '+AVISO);
   $$('[data-img]').forEach(e=>e.src=IMGS[e.dataset.img]);
