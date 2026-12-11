@@ -1,0 +1,23 @@
+# Configuración de Netlify para Vita Nova
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+# Las fotos se guardan en caché del navegador 30 días: la página carga mucho más rápido
+# la segunda vez. Si reemplazas una foto, ponle un nombre nuevo para que se vea al instante.
+[[headers]]
+  for = "/img/*"
+  [headers.values]
+    Cache-Control = "public, max-age=2592000"
+
+# El catálogo y la página siempre se revisan para que tus cambios de precios se vean de inmediato
+[[headers]]
+  for = "/catalogo.js"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"

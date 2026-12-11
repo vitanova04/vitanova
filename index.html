@@ -6,6 +6,17 @@
 <meta name="theme-color" content="#0a0a0a">
 <title>Vita Nova Perfumería | Perfumes 100% originales</title>
 <meta name="description" content="Perfumes 100% originales de diseñador, nicho y árabes. Envío a todo México. Pedidos por WhatsApp.">
+<!-- Vista previa al compartir el enlace (WhatsApp, Facebook, Instagram) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Vita Nova Perfumería">
+<meta property="og:title" content="Vita Nova Perfumería | Perfumes 100% originales">
+<meta property="og:description" content="Perfumes 100% originales de diseñador, nicho y árabes. Envío a todo México. Pedidos por WhatsApp.">
+<meta property="og:image" content="img/le-male.jpg" data-def="img/le-male.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="logo-negro.png">
+<link rel="apple-touch-icon" href="logo-negro.png">
+<link rel="preload" as="image" href="img/valentino.jpg" fetchpriority="high">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Store","name":"Vita Nova Perfumería","description":"Perfumes 100% originales de diseñador, nicho y árabes.","image":"img/le-male.jpg","telephone":"+52 81 3695 1078","email":"contacto.vitanova04@gmail.com","address":{"@type":"PostalAddress","addressRegion":"Sonora","addressCountry":"MX"},"priceRange":"$$","currenciesAccepted":"MXN"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -197,8 +208,8 @@ input,select,textarea{font-family:inherit}
 
 /* Tiles categorías */
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.tile{position:relative;aspect-ratio:4/5;overflow:hidden;border-radius:var(--r-md);background:#161616;cursor:pointer;border:1px solid var(--line)}
-.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:12% 12% 22%;opacity:.9;transition:transform .8s var(--ease)}
+.tile{position:relative;aspect-ratio:4/5;overflow:hidden;border-radius:var(--r-md);background:radial-gradient(circle at 50% 38%,#f5f5f5 0%,#dcdcdc 70%);cursor:pointer;border:1px solid var(--line)}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:10% 10% 26%;mix-blend-mode:multiply;transition:transform .8s var(--ease)}
 .tile::after{content:'';position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.85) 5%,transparent 55%)}
 .tile:hover img{transform:scale(1.08)}
 .tile .tx{position:absolute;z-index:2;left:24px;right:24px;bottom:22px}
@@ -813,7 +824,8 @@ const CFG={
   CODIGO:'VITANOVA10', CODIGO_PCT:0.10,
   POR_PAGINA:24
 };
-const IMGS={"logo":"logo-negro.png","hero":"vita%20nova.png","jpg":"vita%20nova%201.png","val":"vita%20nova.png"};
+// Fotos ambientadas, ya comprimidas (los PNG originales pesaban ~4.5 MB cada uno)
+const IMGS={"logo":"logo-negro.png","hero":"img/valentino.jpg","jpg":"img/le-male.jpg","val":"img/valentino.jpg"};
 const AVISO='Las cuentas aún se están terminando de habilitar. No necesitas iniciar sesión para comprar: arma tu bolsa y envía tu pedido por WhatsApp.';
 
 /* ===== RESEÑAS APROBADAS =====
@@ -829,8 +841,11 @@ const RESENAS_APROBADAS=[
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-const money=n=>'$'+Number(n).toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2})+' MXN';
-const money0=n=>'$'+Number(n).toLocaleString('es-MX',{maximumFractionDigits:0});
+// Si un perfume tiene "precio": null en catalogo.js se muestra "Consultar precio"
+const sinPrecio=n=>n==null||!isFinite(n)||n<=0;
+const money=n=>sinPrecio(n)?'Consultar precio':'$'+Number(n).toLocaleString('es-MX',{minimumFractionDigits:2,maximumFractionDigits:2})+' MXN';
+const money0=n=>sinPrecio(n)?'Consultar precio':'$'+Number(n).toLocaleString('es-MX',{maximumFractionDigits:0});
+const lineaPrecio=(p,c)=>sinPrecio(p.precio)?null:p.precio*c;
 const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const X_SVG='<svg class="ic" viewBox="0 0 24 24" style="width:16px;height:16px"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
 
@@ -846,12 +861,20 @@ function phImg(p){
 const productos=CATALOGO.filter(p=>p.activo!==false).map(p=>({
   ...p,
   sku:p.sku||(p.marca.split(' ')[0].toUpperCase().slice(0,3)+'-'+p.nombre.split(' ').slice(0,2).join('-').toUpperCase().slice(0,8)),
-  images:(p.fotos&&p.fotos.length)?p.fotos.map(f=>({'img/le-male.jpg':IMGS.jpg,'img/valentino.jpg':IMGS.val}[f]||f)):[phImg(p)],
+  images:(p.fotos&&p.fotos.length)?p.fotos.slice():[phImg(p)],
   imageLabels:(p.fotos&&p.fotos.length)?[]:['Próximamente foto real'],
+  conFoto:!!(p.fotos&&p.fotos.length),
+  precio:sinPrecio(p.precio)?null:Number(p.precio),
   enStock:p.enStock!==false,
   descuento:p.descuento||null
 }));
-const byId=id=>productos.find(p=>p.id===id);
+const PMAP=new Map(productos.map(p=>[p.id,p]));
+const byId=id=>PMAP.get(id);
+// Pone primero los perfumes que ya tienen foto real (sin cambiar el orden entre ellos)
+const fotoPrimero=l=>[...l.filter(p=>p.conFoto),...l.filter(p=>!p.conFoto)];
+// Texto de búsqueda precalculado: marca + nombre + sku + tipo, sin acentos
+productos.forEach(p=>{p._q=norm([p.marca,p.nombre,p.sku,p.tipo,p.genero].join(' '))});
+function coincide(p,q){const w=norm(q).split(/\s+/).filter(Boolean);return w.every(x=>p._q.includes(x))}
 const main=p=>p.images[0];
 const MARCAS=[...new Set(productos.map(p=>p.marca))].sort((a,b)=>a.localeCompare(b));
 const CATS=['Diseñador','Nicho','Árabes'];
@@ -908,6 +931,13 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')cerrarCapas()});
 /* =========================================================
    Router (hash) · #/ · #/catalogo · #/producto/ID · #/cuenta/sec
    ========================================================= */
+const META_DESC=document.querySelector('meta[name=description]').content;
+// Actualiza descripción e imagen para buscadores y al compartir el enlace
+function setMeta(desc,img){
+  document.querySelector('meta[name=description]').content=desc;
+  const og=document.querySelector('meta[property="og:description"]');if(og)og.content=desc;
+  const oi=document.querySelector('meta[property="og:image"]');if(oi)oi.content=img||oi.dataset.def;
+}
 function go(h){if(location.hash===h)route();else location.hash=h}
 window.addEventListener('hashchange',route);
 function showView(id){
@@ -927,7 +957,7 @@ function route(){
   if(p[0]==='catalogo'){renderCatalogo();showView('catalog-view');tab='cat';document.title='Catálogo | Vita Nova Perfumería'}
   else if(p[0]==='producto'){
     const pr=byId(parseInt(p[1],10));
-    if(pr){renderDetalle(pr);showView('product-detail-view');tab='';document.title=pr.marca+' '+pr.nombre+' | Vita Nova'}
+    if(pr){renderDetalle(pr);showView('product-detail-view');tab='';document.title=(norm(pr.nombre).startsWith(norm(pr.marca))?pr.nombre:pr.marca+' '+pr.nombre)+' | Vita Nova'}
     else{go('#/');return}
   }
   else if(p[0]==='cuenta'){
@@ -935,6 +965,7 @@ function route(){
     renderCuenta(p[1]||'pedidos');showView('account-view');tab='';document.title='Mi cuenta | Vita Nova Perfumería';
   }
   else{renderHome();showView('home-view');document.title='Vita Nova Perfumería | Perfumes 100% originales'}
+  if(p[0]!=='producto')setMeta(META_DESC,null);
   $$('#tabbar button[data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
   marcarNav();
 }
@@ -1019,7 +1050,7 @@ function card(p,extra=''){
   const tag=!p.enStock?'<span class="tag out">Agotado</span>':(p.descuento?`<span class="tag">${esc(p.descuento)}</span>`:'');
   return `<article class="card ${extra}" role="listitem">
     <div class="img-wrap">
-      <a class="img-link" href="#/producto/${p.id}" aria-label="${esc(p.nombre)}"><img src="${esc(main(p))}" alt="${esc(p.nombre)}" loading="lazy"></a>
+      <a class="img-link" href="#/producto/${p.id}" aria-label="${esc(p.nombre)}"><img src="${esc(main(p))}" alt="${esc(p.marca+' '+p.nombre)}" loading="lazy" decoding="async" width="400" height="400"></a>
       ${tag}
       <button class="fav ${fav?'active':''}" data-act="fav" data-id="${p.id}" aria-label="Favorito">${fav?'♥':'♡'}</button>
       <div class="hover-actions">
@@ -1066,7 +1097,7 @@ function renderHome(){
   pintarHomeGrid();
 
   // novedades
-  fillGrid($('#novedades'),productos.filter(p=>p.enStock).slice(8,16),'');
+  fillGrid($('#novedades'),fotoPrimero(productos.filter(p=>p.enStock)).slice(8,16),'');
 
   // reseñas
   pintarResenasHome();
@@ -1076,6 +1107,7 @@ function renderHome(){
 function pintarHomeGrid(){
   let l=productos.filter(p=>p.enStock);
   if(homeCat!=='Todos')l=l.filter(p=>p.categoria===homeCat);
+  l=fotoPrimero(l);
   const g=$('#homeGrid');
   if(!l.length){g.innerHTML='<div class="empty"><p>Pronto tendremos más perfumes en esta categoría.</p></div>';return}
   fillGrid(g,l.slice(0,8));
@@ -1099,7 +1131,7 @@ function slideRev(d){const t=$('#revTrack');t.scrollBy({left:d*360,behavior:'smo
 function filtrar(){
   const q=norm(F.q);
   let r=productos.filter(p=>{
-    if(q&&!(norm(p.nombre).includes(q)||norm(p.marca).includes(q)||norm(p.sku).includes(q)||norm(p.tipo).includes(q)))return false;
+    if(q&&!coincide(p,q))return false;
     if(F.cat&&p.categoria!==F.cat)return false;
     if(F.gen&&p.genero!==F.gen&&!(F.gen!=='Unisex'&&p.genero==='Unisex'))return false;
     if(F.marca&&p.marca!==F.marca)return false;
@@ -1107,10 +1139,10 @@ function filtrar(){
     if(F.max!=null&&p.precio>F.max)return false;
     return true;
   });
-  if(F.sort==='menor-mayor')r.sort((a,b)=>a.precio-b.precio);
-  else if(F.sort==='mayor-menor')r.sort((a,b)=>b.precio-a.precio);
+  if(F.sort==='menor-mayor')r.sort((a,b)=>(a.precio??Infinity)-(b.precio??Infinity));
+  else if(F.sort==='mayor-menor')r.sort((a,b)=>(b.precio??-1)-(a.precio??-1));
   else if(F.sort==='az')r.sort((a,b)=>a.nombre.localeCompare(b.nombre));
-  else r.sort((a,b)=>(b.enStock-a.enStock));
+  else r.sort((a,b)=>(b.enStock-a.enStock)||(b.conFoto-a.conFoto));
   return r;
 }
 function renderCatalogo(){
@@ -1209,7 +1241,8 @@ function renderDetalle(p){
   const rv=rvGet().filter(id=>id!==p.id);
   LS.set('vn_rv',JSON.stringify([p.id,...rv].slice(0,10)));
   const r=rating(p.id),fav=favoritos.includes(p.id);
-  const rel=[...productos.filter(x=>x.id!==p.id&&x.marca===p.marca),...productos.filter(x=>x.id!==p.id&&x.marca!==p.marca&&x.categoria===p.categoria&&(x.genero===p.genero||x.genero==='Unisex'))].slice(0,8);
+  const rel=[...fotoPrimero(productos.filter(x=>x.id!==p.id&&x.marca===p.marca)),...fotoPrimero(productos.filter(x=>x.id!==p.id&&x.marca!==p.marca&&x.categoria===p.categoria&&(x.genero===p.genero||x.genero==='Unisex')))].slice(0,8);
+  setMeta(`${p.marca} ${p.nombre} original en Vita Nova.${p.precio?' '+money0(p.precio)+' MXN.':''} Envío a todo México, pedidos por WhatsApp.`,p.conFoto?new URL(main(p),location.href).href:null);
   const vistos=rv.map(byId).filter(Boolean).slice(0,6);
   const reseñas=RESENAS_APROBADAS.filter(x=>x.producto===p.id);
   $('#detail').innerHTML=`
@@ -1302,12 +1335,13 @@ function abrirFavoritos(){
    ========================================================= */
 function totales(){
   const items=carrito.map(i=>({...byId(i.id),cantidad:i.cantidad})).filter(i=>i.id);
-  const sub=items.reduce((a,i)=>a+i.precio*i.cantidad,0);
+  const sub=items.reduce((a,i)=>a+(lineaPrecio(i,i.cantidad)||0),0);
+  const pendientes=items.some(i=>sinPrecio(i.precio));
   const units=items.reduce((a,i)=>a+i.cantidad,0);
   const pct=LS.get('vn_desc')===CFG.CODIGO?CFG.CODIGO_PCT:0;
   const label=pct?`Código ${CFG.CODIGO} (-${Math.round(pct*100)}%)`:'';
   const desc=Math.round(sub*pct);
-  return{items,sub,units,pct,label,desc,total:sub-desc};
+  return{items,sub,units,pct,label,desc,total:sub-desc,pendientes};
 }
 function agregarAlCarrito(id,cant=1,abrir=true){
   const p=byId(id);if(!p||!p.enStock)return;
@@ -1337,16 +1371,18 @@ function pintarCarrito(){
     $('#cartFoot').innerHTML='';
     return;
   }
-  const upsell=productos.filter(p=>p.enStock&&!carrito.some(i=>i.id===p.id)).slice(0,3);
-  body.innerHTML=`<div class="c-items">${t.items.map(i=>`<div class="c-item"><div class="im"><img src="${esc(main(i))}" alt=""></div><div class="tx"><span class="br">${esc(i.marca)}</span><span class="nm">${esc(i.nombre)}</span><span class="pr">${money(i.precio*i.cantidad)}</span><div class="c-ctl"><div class="qty"><button data-act="dec" data-id="${i.id}" aria-label="Menos">−</button><span>${i.cantidad}</span><button data-act="inc" data-id="${i.id}" aria-label="Más">+</button></div><button class="c-del" data-act="del" data-id="${i.id}">Quitar</button></div></div></div>`).join('')}</div>
+  // Sugerencias: mismo género que lo que ya lleva, con foto y en stock
+  const gens=new Set(t.items.map(i=>i.genero));
+  const upsell=fotoPrimero(productos.filter(p=>p.enStock&&!carrito.some(i=>i.id===p.id)&&(gens.has(p.genero)||p.genero==='Unisex'))).slice(0,3);
+  body.innerHTML=`<div class="c-items">${t.items.map(i=>`<div class="c-item"><div class="im"><img src="${esc(main(i))}" alt=""></div><div class="tx"><span class="br">${esc(i.marca)}</span><span class="nm">${esc(i.nombre)}</span><span class="pr">${money(lineaPrecio(i,i.cantidad))}</span><div class="c-ctl"><div class="qty"><button data-act="dec" data-id="${i.id}" aria-label="Menos">−</button><span>${i.cantidad}</span><button data-act="inc" data-id="${i.id}" aria-label="Más">+</button></div><button class="c-del" data-act="del" data-id="${i.id}">Quitar</button></div></div></div>`).join('')}</div>
   ${upsell.length?`<div class="upsell"><h4>Completa tu pedido</h4>${upsell.map(p=>`<div class="up-row"><div class="im"><img src="${esc(main(p))}" alt=""></div><div><b>${esc(p.nombre)}</b><small>${money0(p.precio)}</small></div><button class="up-add" data-act="addq" data-id="${p.id}" aria-label="Agregar">+</button></div>`).join('')}</div>`:''}`;
-  $('#cartFoot').innerHTML=`<div class="sum-row"><span>Subtotal</span><span>${money(t.sub)}</span></div>${t.desc?`<div class="sum-row disc"><span>${esc(t.label)}</span><span>−${money(t.desc)}</span></div>`:''}<div class="sum-row"><span>Envío</span><span>${falta===0?'Gratis':'Se confirma por WhatsApp'}</span></div><div class="sum-row total"><span>Total</span><span>${money(t.total)}</span></div><button class="btn wa block" onclick="procederPago()">Pedir por WhatsApp</button><p class="sum-note">Confirmamos disponibilidad y forma de pago por WhatsApp.</p>`;
+  $('#cartFoot').innerHTML=`<div class="sum-row"><span>Subtotal</span><span>${money(t.sub)}</span></div>${t.desc?`<div class="sum-row disc"><span>${esc(t.label)}</span><span>−${money(t.desc)}</span></div>`:''}<div class="sum-row"><span>Envío</span><span>${falta===0?'Gratis':'Se confirma por WhatsApp'}</span></div><div class="sum-row total"><span>Total</span><span>${t.total?money(t.total):'Por confirmar'}</span></div>${t.pendientes?'<p class="sum-note">Algunos productos tienen precio por confirmar; te lo decimos por WhatsApp.</p>':''}<button class="btn wa block" onclick="procederPago()">Pedir por WhatsApp</button><p class="sum-note">Confirmamos disponibilidad y forma de pago por WhatsApp.</p>`;
 }
 const waLink=m=>'https://wa.me/'+CFG.WA+'?text='+encodeURIComponent(m);
 function procederPago(){
   const t=totales();if(!t.items.length){mostrarToast('Tu bolsa está vacía','error');return}
-  const l=t.items.map(i=>`- ${i.cantidad} x ${i.nombre} (${money0(i.precio*i.cantidad)} MXN)`).join('\n');
-  const m=`Hola Vita Nova, quiero hacer este pedido:\n${l}${t.desc?`\nDescuento: ${t.label} (-${money0(t.desc)} MXN)`:''}\nTotal: ${money0(t.total)} MXN`;
+  const l=t.items.map(i=>`- ${i.cantidad} x ${i.nombre} (${sinPrecio(i.precio)?'precio por confirmar':money0(i.precio*i.cantidad)+' MXN'})`).join('\n');
+  const m=`Hola Vita Nova, quiero hacer este pedido:\n${l}${t.desc?`\nDescuento: ${t.label} (-${money0(t.desc)} MXN)`:''}\nTotal: ${t.total?money0(t.total)+' MXN':'por confirmar'}${t.pendientes&&t.total?' + productos con precio por confirmar':''}`;
   window.open(waLink(m),'_blank','noopener');
 }
 
@@ -1362,7 +1398,7 @@ function buscarLive(v){
   const q=norm(v.trim());const r=$('#searchRes');
   $('#searchSug').style.display=q?'none':'block';
   if(!q){r.innerHTML='';return}
-  const l=productos.filter(p=>norm(p.nombre).includes(q)||norm(p.marca).includes(q)||norm(p.sku).includes(q));
+  const l=fotoPrimero(productos.filter(p=>coincide(p,v)));
   r.innerHTML=l.length?`<div style="margin-top:18px">${l.slice(0,6).map(p=>`<div class="fav-item" data-open="${p.id}"><div class="im"><img src="${esc(main(p))}" alt=""></div><div><b>${esc(p.marca)} · ${esc(p.nombre)}</b><small>${money(p.precio)}</small></div><span style="color:var(--muted)">→</span></div>`).join('')}</div>${l.length>6?`<div style="text-align:center;margin-top:16px"><button class="btn ghost sm" onclick="buscarEnter()">Ver los ${l.length} resultados</button></div>`:''}`:'<div class="c-empty" style="padding:30px 10px"><p>Sin resultados para “'+esc(v)+'”.</p></div>';
 }
 function buscarEnter(){const v=$('#searchInput').value.trim();cerrarModal('searchModal');verCatalogo({q:v})}
@@ -1486,6 +1522,15 @@ document.addEventListener('click',e=>{
     $$('.tab-pane').forEach(p=>p.classList.toggle('active',p.id==='pane-'+d.tabBtn));return;
   }
 });
+// Si una foto no carga (archivo borrado o mal escrito), mostrar la tarjeta con el nombre en vez de un ícono roto
+document.addEventListener('error',e=>{
+  const im=e.target;if(!im||im.tagName!=='IMG'||im.dataset.fb)return;
+  im.dataset.fb='1';
+  const card=im.closest('[data-id],.card');
+  const id=card&&(card.dataset.id||(card.querySelector('[data-id]')||{}).dataset?.id);
+  const p=id&&byId(+id);
+  im.src=phImg(p||{marca:'Vita Nova',nombre:im.alt||''});
+},true);
 // tiles accesibles con teclado
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('tile')){e.preventDefault();e.target.click()}});
 // zoom con el mouse
